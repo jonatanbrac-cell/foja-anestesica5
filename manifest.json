@@ -1,0 +1,9 @@
+{
+  "name": "Foja anestésica móvil",
+  "short_name": "FojaAnest",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": []
+}

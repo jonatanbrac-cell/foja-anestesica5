@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foja anestésica móvil</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f8fafc;--card:#fff;--line:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#0f172a}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1280px;margin:0 auto;padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.06);margin-bottom:12px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap} h1,h2,h3{margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:10px 14px;border-radius:16px;cursor:pointer;font-weight:700}
+.btn.primary,.btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:8px;overflow:auto}.panel.hidden{display:none}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}} @media (max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:14px;font-size:15px;background:#fff;color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.chip{padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.canvas-wrap{border:1px solid var(--line);border-radius:22px;padding:8px;background:#fff;overflow:auto}
+canvas{touch-action:none;display:block;background:#fff;border:1px solid var(--line);border-radius:18px;max-width:100%}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:700px){.meta{grid-template-columns:1fr}}
+@media print{.no-print{display:none!important} body{background:#fff}.card{box-shadow:none;border:none;padding:0}.wrap{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card no-print">
+  <div class="topbar">
+    <div><h1>Foja anestésica móvil</h1><div class="muted">Versión para Vercel con monitores separados, cirugía rearmada y monitoreo dinámico.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="saveBtn">Guardar borrador</button>
+      <button class="btn" id="pdfBtn">Imprimir / PDF</button>
+      <button class="btn" id="jsonBtn">Exportar datos</button>
+    </div>
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="meta">
+    <div><label>Logo institución</label><input type="file" id="logoInput" accept="image/*"></div>
+    <div><label>Firma digital</label><input type="file" id="firmaInput" accept="image/*"></div>
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="tabs">
+    <button class="btn active tab" data-tab="pre">Consulta preanestésica</button>
+    <button class="btn tab" data-tab="ind">Inducción</button>
+    <button class="btn tab" data-tab="monitores">Monitores</button>
+    <button class="btn tab" data-tab="cirugia">Cirugía</button>
+    <button class="btn tab" data-tab="monitoreo">Monitoreo</button>
+    <button class="btn tab" data-tab="prev">Vista previa PDF</button>
+  </div>
+</div>
+
+<div id="pre" class="card panel">
+  <div class="grid g4">
+    <div><label>HC</label><input id="hc"></div>
+    <div><label>Nombre y apellido</label><input id="nombre"></div>
+    <div><label>Sexo</label><input id="sexo"></div>
+    <div><label>Edad</label><input id="edad"></div>
+    <div><label>Peso (kg)</label><input id="peso"></div>
+    <div><label>Talla (m)</label><input id="talla"></div>
+    <div><label>Servicio</label><input id="servicio"></div>
+    <div><label>Cobertura</label><input id="cobertura"></div>
+    <div><label>Habitación</label><input id="habitacion"></div>
+    <div><label>ASA</label><input id="asa"></div>
+    <div><label>Ayuno (hs)</label><input id="ayuno" value="8"></div>
+    <div><label>Alergias</label><select id="alergias"><option>No</option><option>Sí</option></select></div>
+    <div><label>Hb</label><input id="hb"></div>
+    <div><label>Hto</label><input id="hto"></div>
+    <div><label>K+</label><input id="k"></div>
+    <div><label>Efecto premedicación</label><select id="premedicacionEfecto"><option>Dormido</option><option>Obnubilado</option><option>Tranquilo</option><option selected>Nervioso</option><option>Excitado</option></select></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div><label>Diagnóstico</label><input id="diagnostico"></div>
+    <div><label>Procedimiento</label><input id="procedimiento"></div>
+    <div><label>Premedicación / otros</label><textarea id="premedicacionTexto"></textarea></div>
+    <div><label>Problemas conocidos / datos positivos</label><textarea id="problemas"></textarea></div>
+  </div>
+</div>
+
+<div id="ind" class="card panel hidden">
+  <div class="grid g3">
+    <div><label>Profilaxis antibiótica</label><select id="profilaxis"><option>Sí</option><option>No</option></select></div>
+    <div><label>Momento</label><input id="profilaxisMomento" value="30 min antes de la incisión"></div>
+    <div><label>Antibiótico / dosis</label><input id="antibiotico" value="Cefalotina 1 g"></div>
+    <div><label>Intubación</label><select id="intubacion"><option>Ninguna</option><option>Oral</option><option>Nasal</option></select></div>
+    <div><label>Tubo Nº</label><input id="tubo"></div>
+    <div><label>Valva</label><input id="valva"></div>
+    <div><label>Grado</label><input id="grado"></div>
+    <div><label>Técnica anestésica</label><input id="tecnica" value="Raquídea, General endovenosa"></div>
+    <div><label>Detalles técnica / regional</label><input id="detallesTecnica" value="+Sedación | Espacio L3-L4 | Aguja 27 W"></div>
+  </div>
+  <div style="margin-top:12px"><label>Ayudas de vía aérea</label><div class="chips" id="vias"></div></div>
+  <div style="margin-top:12px"><label>Agentes de inducción</label><div class="chips" id="induccionChips"></div><textarea id="textoInduccion" style="margin-top:8px"></textarea></div>
+  <div style="margin-top:12px"><label>Agentes de mantenimiento</label><div class="chips" id="mantenimientoChips"></div><textarea id="textoMantenimiento" style="margin-top:8px"></textarea></div>
+</div>
+
+<div id="monitores" class="card panel hidden"><label>Monitores</label><div class="chips" id="monitoresChips"></div></div>
+
+<div id="cirugia" class="card panel hidden">
+  <div class="grid g2">
+    <div><label>Punciones vasc.</label><select id="puncionesVasc"><option>Vía venosa periférica</option><option>Vía central</option><option>Vía periférica y central</option></select></div>
+    <div><label>Detalle punciones</label><input id="puncionesVascDetalle"></div>
+    <div><label>Diagnóstico</label><input id="diagnosticoCirugia"></div>
+    <div><label>Procedimientos</label><input id="procedimientoCirugia"></div>
+    <div><label>Posición</label><select id="posicionTipo"><option>Decúbito dorsal</option><option>Decúbito ventral</option><option>Decúbito lateral der.</option><option>Decúbito lateral izq.</option><option>Silla de playa</option><option>Posición de litotomía</option><option>Posición ginecológica</option><option>Otras</option></select></div>
+    <div><label>Detalle posición</label><input id="posicionDetalle"></div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div><label>Ingreso a quirófano</label><input id="ingresoSala" type="time" value="08:00"></div>
+    <div><label>Inicio de anestesia</label><input id="anestesiaComienza" type="time" value="08:02"></div>
+    <div><label>Inicio de operación</label><input id="opComienza" type="time" value="08:05"></div>
+    <div><label>Fin de operación</label><input id="finOperacion" type="time" value="09:40"></div>
+    <div><label>Fin de anestesia</label><input id="finAnestesia" type="time" value="09:45"></div>
+    <div><label>Salida de quirófano</label><input id="salidaQuirofano" type="time" value="09:50"></div>
+  </div>
+  <div style="margin-top:12px">
+    <label>Observaciones</label>
+    <textarea id="observaciones">Paciente en estado postanestésico inmediato (SP), lúcido, vigil, orientado en tiempo, espacio y persona. Hemodinámicamente estable. Sin signos de complicaciones anestésicas inmediatas.
+
+Signos vitales al egreso de quirófano: TA: 110/60 mmHg - FC: 65 lpm - SatO2: 97% aire ambiente.
+
+Respiración espontánea, vía aérea permeable. Dolor controlado. Sin NV. Movilidad y sensibilidad conservadas. Traslado a piso en condiciones estables.</textarea>
+  </div>
+</div>
+
+<div id="monitoreo" class="card panel hidden">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" class="no-print">
+    <button class="btn active" id="redTool">TA</button>
+    <button class="btn" id="blackTool">Pulso/PVC</button>
+    <button class="btn" id="eraseTool">Borrar</button>
+    <button class="btn" id="clearCanvas">Limpiar grilla</button>
+  </div>
+  <div class="canvas-wrap"><canvas id="chart" width="1000" height="520"></canvas></div>
+  <div class="muted small" style="margin-top:8px">La escala del tiempo se ajusta automáticamente. Se marcan [, (, ), ] y la diagonal de salida.</div>
+</div>
+
+<div id="prev" class="card panel hidden"><div id="report"></div></div>
+</div>
+
+<script>
+const ids=["hc","nombre","sexo","edad","peso","talla","servicio","cobertura","habitacion","asa","ayuno","alergias","hb","hto","k","premedicacionEfecto","diagnostico","procedimiento","premedicacionTexto","problemas","profilaxis","profilaxisMomento","antibiotico","intubacion","tubo","valva","grado","tecnica","detallesTecnica","textoInduccion","textoMantenimiento","puncionesVasc","puncionesVascDetalle","diagnosticoCirugia","procedimientoCirugia","posicionTipo","posicionDetalle","ingresoSala","anestesiaComienza","opComienza","finOperacion","finAnestesia","salidaQuirofano","observaciones"];
+const state={}; ids.forEach(id=>state[id]="");
+const vias=["Mandril","Vía aérea dificultosa","Guía de Eschmann","Máscara laríngea","Broncofibroscopía","Máscara facial","Bigotera"];
+const induccion=["Fentanilo","Propofol","Midazolam","Vecuronio","Ketamina","Rocuronio"];
+const mantenimiento=["Remifentanilo","Sevorane","Propofol","Noradrenalina","Dexmedetomidina"];
+const monitores=["Control equipamiento","Control de drogas","Banda identificatoria","SpO2","ECG","TA automática","Temperatura","BIS","Presión arterial invasiva","Diuresis","Sonda nasogástrica","Cuidado de decúbitos","Protección ocular","Presión del manguito del TET","Respirador","Capnógrafo","Alarmas respiratorias","Analizador O2","Analizador de gases anestésicos","Manta térmica","Calentamiento sanguíneo","Gases arteriales","Electrolitos","Glucemia","Gasto cardíaco","TOF"];
+let selected={vias:["Bigotera"],induccion:[],mantenimiento:[],monitores:["Control equipamiento","Control de drogas","Banda identificatoria","SpO2","ECG","TA automática"]};
+let logoData="",firmaData="";
+
+function esc(s){return (s||"-").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\n","<br>");}
+function makeChips(containerId, items, key){const c=document.getElementById(containerId); c.innerHTML=""; items.forEach(item=>{const b=document.createElement("button"); b.type="button"; b.className="chip"+(selected[key].includes(item)?" active":""); b.textContent=item; b.onclick=()=>{const arr=selected[key]; selected[key]=arr.includes(item)?arr.filter(x=>x!==item):[...arr,item]; makeChips(containerId,items,key); renderReport();}; c.appendChild(b);});}
+makeChips("vias",vias,"vias"); makeChips("induccionChips",induccion,"induccion"); makeChips("mantenimientoChips",mantenimiento,"mantenimiento"); makeChips("monitoresChips",monitores,"monitores");
+
+ids.forEach(id=>{const el=document.getElementById(id); state[id]=el.value; const sync=()=>{state[id]=el.value; if(id==="diagnosticoCirugia"){document.getElementById("diagnostico").value=el.value; state.diagnostico=el.value;} if(id==="procedimientoCirugia"){document.getElementById("procedimiento").value=el.value; state.procedimiento=el.value;} drawGrid(); renderReport();}; el.addEventListener("input",sync); el.addEventListener("change",sync);});
+document.querySelectorAll(".tab").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden")); document.getElementById(btn.dataset.tab).classList.remove("hidden"); if(btn.dataset.tab==="prev") renderReport();};});
+function loadImage(file,cb){if(!file)return; const reader=new FileReader(); reader.onload=e=>cb(e.target.result); reader.readAsDataURL(file);}
+document.getElementById("logoInput").addEventListener("change",e=>loadImage(e.target.files[0],d=>{logoData=d; renderReport();}));
+document.getElementById("firmaInput").addEventListener("change",e=>loadImage(e.target.files[0],d=>{firmaData=d; renderReport();}));
+
+const canvas=document.getElementById("chart"), ctx=canvas.getContext("2d"); let tool="red", drawing=false;
+function toMinutes(t){if(!t||!/^\d{2}:\d{2}$/.test(t)) return null; const [h,m]=t.split(":").map(Number); return h*60+m;}
+function xFor(mins,startMin,totalMin,left,gridW){return left+((mins-startMin)/totalMin)*gridW;}
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  const left=58, top=40, bottom=56, right=14, gridW=canvas.width-left-right, gridH=canvas.height-top-bottom;
+  const startMin=toMinutes(state.ingresoSala)??480, endMin=Math.max(toMinutes(state.salidaQuirofano)??startMin+120,startMin+60), totalMin=Math.max(endMin-startMin,60), stepMin=totalMin<=120?5:totalMin<=240?10:15, cols=Math.max(1,Math.ceil(totalMin/stepMin));
+  ctx.strokeStyle="#d6d3d1"; ctx.lineWidth=1; for(let i=0;i<=cols;i++){const x=left+(gridW/cols)*i; ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,top+gridH); ctx.stroke();}
+  for(let i=0;i<=22;i++){const y=top+(gridH/22)*i; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(left+gridW,y); ctx.stroke();}
+  ctx.strokeStyle="#ef4444"; for(let i=0;i<=6;i++){const x=left+(gridW/6)*i; ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,top+gridH); ctx.stroke();}
+  ctx.fillStyle="#111827"; ctx.font="12px Arial"; ctx.fillText("Capnógrafo",8,18); ctx.fillText("SpO2",8,36); ctx.fillText("T.A.",16,152); ctx.fillText("Pulso",10,248); ctx.fillText("P.V.C.",10,328); ctx.fillText("Resp.",12,418); ctx.fillText("Orina",14,canvas.height-30); ctx.fillText("Sangre",8,canvas.height-10);
+  [240,220,200,180,160,140,120,100,80,60,40,20,10].forEach((n,idx)=>{const y=top+idx*(gridH/12); ctx.fillText(String(n),30,y+4);});
+  ctx.fillStyle="#64748b"; for(let mins=startMin; mins<=endMin; mins+=stepMin){const x=xFor(mins,startMin,totalMin,left,gridW)+2; const hh=String(Math.floor(mins/60)).padStart(2,"0"), mm=String(mins%60).padStart(2,"0"); ctx.fillText(`${hh}:${mm}`,x,28);}
+  ctx.fillStyle="#111827"; ctx.font="bold 18px Arial"; [[state.anestesiaComienza,"["],[state.opComienza,"("],[state.finOperacion,")"],[state.finAnestesia,"]"]].forEach(([time,char])=>{const mins=toMinutes(time); if(mins===null||mins<startMin||mins>endMin) return; ctx.fillText(char,xFor(mins,startMin,totalMin,left,gridW)-4,18);});
+  const salidaMin=toMinutes(state.salidaQuirofano); if(salidaMin!==null&&salidaMin>=startMin&&salidaMin<=endMin){const xs=xFor(salidaMin,startMin,totalMin,left,gridW); ctx.strokeStyle="#111827"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xs,top); ctx.lineTo(Math.min(xs+28,left+gridW),top+gridH); ctx.stroke();}
+}
+drawGrid();
+function pos(e){const r=canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height)};}
+canvas.addEventListener("pointerdown",e=>{drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=tool==="erase"?"#ffffff":tool; ctx.lineWidth=tool==="black"?3:tool==="red"?2.2:12;});
+canvas.addEventListener("pointermove",e=>{if(!drawing)return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke();});
+["pointerup","pointerleave"].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false; renderReport();}));
+function setTool(name){tool=name; document.getElementById("redTool").classList.toggle("active",name==="red"); document.getElementById("blackTool").classList.toggle("active",name==="black"); document.getElementById("eraseTool").classList.toggle("active",name==="erase");}
+document.getElementById("redTool").onclick=()=>setTool("red"); document.getElementById("blackTool").onclick=()=>setTool("black"); document.getElementById("eraseTool").onclick=()=>setTool("erase"); document.getElementById("clearCanvas").onclick=()=>{drawGrid(); renderReport();};
+
+function renderReport(){
+  const chart=canvas.toDataURL("image/png");
+  const html=`<style>@page{size:A4 portrait;margin:14mm}body{font-family:Arial,sans-serif;color:#111;line-height:1.2;font-size:11px}.top{display:grid;grid-template-columns:170px 1fr 140px;gap:10px;align-items:center;border:1.5px solid #222;padding:8px 10px}.center{text-align:center}.right{text-align:right}.small{font-size:10px}.box{border:1px solid #222;padding:6px 8px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.grid4{display:grid;grid-template-columns:1.2fr 1.8fr 1fr 1fr;gap:6px}.section{margin-top:6px}.title{font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:3px}.table{width:100%;border-collapse:collapse}.table td,.table th{border:1px solid #222;padding:4px 6px;vertical-align:top}.mono{white-space:pre-wrap}.chart{width:100%;border:1px solid #222;display:block}.sign{margin-top:20px;display:flex;justify-content:flex-end}.signbox{text-align:center;min-width:240px}.signbox img{max-height:90px;max-width:220px;object-fit:contain}.footer{margin-top:8px;font-size:10px;display:flex;justify-content:space-between}</style>
+  <div class="top"><div>${logoData?`<img src="${logoData}" style="height:68px;max-width:180px;object-fit:contain">`:``}</div><div class="center"><div style="font-size:18px;font-weight:700">PROTOCOLO ANESTÉSICO</div><div style="font-size:12px;font-weight:700">Historia clínica perioperatoria</div><div class="small">Documento generado desde app móvil</div></div><div class="right small"><div><strong>Fecha:</strong> ${new Date().toLocaleDateString('es-AR')}</div><div><strong>Hora:</strong> ${new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</div></div></div>
+  <div class="section grid4"><div class="box"><div class="title">HC</div>${esc(state.hc)}</div><div class="box"><div class="title">Paciente</div>${esc(state.nombre)}</div><div class="box"><div class="title">Sexo / Edad</div>${esc(state.sexo)} / ${esc(state.edad)}</div><div class="box"><div class="title">Peso / Talla</div>${esc(state.peso)} kg / ${esc(state.talla)} m</div></div>
+  <div class="section grid3"><div class="box"><div class="title">Servicio</div>${esc(state.servicio)}</div><div class="box"><div class="title">Cobertura</div>${esc(state.cobertura)}</div><div class="box"><div class="title">Habitación</div>${esc(state.habitacion)}</div></div>
+  <div class="section"><table class="table"><tr><th colspan="4">EVALUACIÓN PREANESTÉSICA</th></tr><tr><td><strong>Diagnóstico</strong><br>${esc(state.diagnostico)}</td><td><strong>Procedimiento</strong><br>${esc(state.procedimiento)}</td><td><strong>ASA</strong><br>${esc(state.asa)}</td><td><strong>Ayuno</strong><br>${esc(state.ayuno)} hs</td></tr><tr><td><strong>Hb / Hto</strong><br>${esc(state.hb)} / ${esc(state.hto)}</td><td><strong>K+</strong><br>${esc(state.k)}</td><td><strong>Alergias</strong><br>${esc(state.alergias)}</td><td><strong>Premedicación</strong><br>${esc(state.premedicacionEfecto)}</td></tr><tr><td colspan="4"><strong>Datos positivos / observaciones preanestésicas</strong><br>${esc(state.premedicacionTexto || state.problemas)}</td></tr></table></div>
+  <div class="section"><table class="table"><tr><th colspan="4">INDUCCIÓN, VÍA AÉREA Y TÉCNICA</th></tr><tr><td><strong>Profilaxis ATB</strong><br>${esc(state.profilaxis)} — ${esc(state.profilaxisMomento)}<br>${esc(state.antibiotico)}</td><td><strong>Intubación</strong><br>${esc(state.intubacion)} | Tubo ${esc(state.tubo)} | Grado ${esc(state.grado)} | Valva ${esc(state.valva)}</td><td colspan="2"><strong>Ayudas vía aérea</strong><br>${esc(selected.vias.join(", "))}</td></tr><tr><td colspan="2"><strong>Técnica anestésica</strong><br>${esc(state.tecnica)}<br>${esc(state.detallesTecnica)}</td><td><strong>Agentes de inducción</strong><br>${esc(selected.induccion.join(", "))}<br>${esc(state.textoInduccion)}</td><td><strong>Agentes de mantenimiento</strong><br>${esc(selected.mantenimiento.join(", "))}<br>${esc(state.textoMantenimiento)}</td></tr><tr><td colspan="4"><strong>Monitores</strong><br>${esc(selected.monitores.join(", "))}</td></tr></table></div>
+  <div class="section"><table class="table"><tr><th colspan="5">CIRUGÍA</th></tr><tr><td colspan="2"><strong>Punciones vasc.</strong><br>${esc(state.puncionesVasc)}${state.puncionesVascDetalle?` — ${esc(state.puncionesVascDetalle)}`:""}</td><td colspan="3"><strong>Posición</strong><br>${esc(state.posicionTipo)}${state.posicionDetalle?` — ${esc(state.posicionDetalle)}`:""}</td></tr><tr><td><strong>Ingreso a quirófano</strong><br>${esc(state.ingresoSala)}</td><td><strong>Inicio anestesia</strong><br>${esc(state.anestesiaComienza)}</td><td><strong>Inicio operación</strong><br>${esc(state.opComienza)}</td><td><strong>Fin operación</strong><br>${esc(state.finOperacion)}</td><td><strong>Fin anestesia</strong><br>${esc(state.finAnestesia)}</td></tr><tr><td colspan="5"><strong>Salida de quirófano</strong><br>${esc(state.salidaQuirofano)}</td></tr></table></div>
+  <div class="section"><table class="table"><tr><th>GRÁFICA DE MONITOREO</th></tr><tr><td><img class="chart" src="${chart}" alt="gráfica"></td></tr></table></div>
+  <div class="section"><table class="table"><tr><th>OBSERVACIONES</th></tr><tr><td class="mono">${esc(state.observaciones)}</td></tr></table></div>
+  <div class="sign"><div class="signbox">${firmaData?`<img src="${firmaData}">`:``}<div style="border-top:1px solid #222;padding-top:4px"><strong>Firma y sello digital</strong></div></div></div>
+  <div class="footer"><div>Dr. Jonatan Brac — Médico anestesiólogo</div><div>Documento generado desde app móvil</div></div>`;
+  document.getElementById("report").innerHTML=html;
+}
+renderReport();
+
+document.getElementById("saveBtn").onclick=()=>{localStorage.setItem("foja-anestesica-vercel-v3", JSON.stringify({state,selected,logoData,firmaData,chart:canvas.toDataURL("image/png")})); alert("Borrador guardado en este dispositivo.");};
+document.getElementById("jsonBtn").onclick=()=>{const blob=new Blob([JSON.stringify({state,selected},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="foja-anestesica.json"; a.click();};
+document.getElementById("pdfBtn").onclick=()=>{renderReport(); document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden")); document.getElementById("prev").classList.remove("hidden"); document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); document.querySelector('.tab[data-tab="prev"]').classList.add("active"); window.print();};
+const saved=localStorage.getItem("foja-anestesica-vercel-v3");
+if(saved){try{const data=JSON.parse(saved); Object.assign(state,data.state||{}); if(data.selected) selected=data.selected; ids.forEach(id=>{const el=document.getElementById(id); if(el&&state[id]!==undefined) el.value=state[id];}); logoData=data.logoData||""; firmaData=data.firmaData||""; makeChips("vias",vias,"vias"); makeChips("induccionChips",induccion,"induccion"); makeChips("mantenimientoChips",mantenimiento,"mantenimiento"); makeChips("monitoresChips",monitores,"monitores"); drawGrid(); if(data.chart){const img=new Image(); img.onload=()=>{ctx.drawImage(img,0,0,canvas.width,canvas.height); renderReport();}; img.src=data.chart;}}catch(e){}}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
